@@ -2,6 +2,7 @@
 # tests/test_purchase_behavior.py
 
 import pytest
+import os
 from datetime import date, timedelta
 
 from pyspark.sql import SparkSession
@@ -68,3 +69,4 @@ def test_transform_top_customers_sql(spark):
     assert len(result) == 2
     assert all(row.spending_rank <= 10 for row in result)
 
+#dummy line
