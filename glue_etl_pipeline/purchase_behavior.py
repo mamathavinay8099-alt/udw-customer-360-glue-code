@@ -41,7 +41,7 @@ def run_etl():
 
         print(f"{input_db}.customers")
 
-        customer_df = spark.read.table(f"{input_db}.customers")
+        customer_df = spark.read.table(f"{input_db}.customerrs")
         order_df = spark.read.table(f"{input_db}.orders")
         customer_df.createOrReplaceTempView("customers")
         order_df.createOrReplaceTempView("orders")
@@ -149,4 +149,4 @@ def transform_dataframe(order_df,customer_df):
 
 #test
 if __name__ == "__main__":
-    run_etl2()
+    run_etl()
