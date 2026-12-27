@@ -2,6 +2,7 @@
 # tests/test_purchase_behavior.py
 
 import pytest
+import os
 from datetime import date, timedelta
 
 from pyspark.sql import SparkSession
