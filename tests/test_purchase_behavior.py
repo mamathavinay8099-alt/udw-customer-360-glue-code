@@ -1,7 +1,15 @@
+
 # tests/test_purchase_behavior.py
+
 import pytest
+from datetime import date, timedelta
+
 from pyspark.sql import SparkSession
-from glue_etl_pipeline.purchase_behavior import transform_top_customers_sql, transform_dataframe
+
+from glue_etl_pipeline.purchase_behavior import (
+    transform_top_customers_sql,
+    transform_dataframe
+)
 
 
 def get_test_spark_session(app_name="unit-tests"):
@@ -17,24 +25,46 @@ def spark():
 
 
 def test_transform_top_customers_sql(spark):
+
+    # Generate a date within the last 365 days
+    recent_date = (
+        date.today() - timedelta(days=30)
+    ).isoformat()
+
     orders_data = [
-        ("cust1", "2024-06-01", 100.0, "ord1"),
-        ("cust11", "2025-03-01", 150.0, "ord2"),
-        ("cust211122", "2025-01-01", 2040.0, "ord31")
+        ("cust1", recent_date, 100.0, "ord1"),
+        ("cust11", recent_date, 150.0, "ord2"),
+        ("cust211122", recent_date, 2040.0, "ord31")
     ]
+
     customers_data = [
         ("cust11", "John", "Doe", "john11@example.com", "United States"),
         ("cust211122", "Jane", "Smith", "jane222@example.com", "United States")
     ]
 
-    orders_df = spark.createDataFrame(orders_data, ["customer_id", "order_date", "total_amount", "order_id"])
-    customers_df = spark.createDataFrame(customers_data, ["customer_id", "first_name", "last_name", "email", "country"])
+    orders_df = spark.createDataFrame(
+        orders_data,
+        ["customer_id", "order_date", "total_amount", "order_id"]
+    )
+
+    customers_df = spark.createDataFrame(
+        customers_data,
+        ["customer_id", "first_name", "last_name", "email", "country"]
+    )
+
     customers_df.createOrReplaceTempView("customers")
     orders_df.createOrReplaceTempView("orders")
-    
+
     result_df = transform_top_customers_sql(spark)
-    result = result_df.select("customer_id", "spending_rank").collect()
+
+    result = result_df.select(
+        "customer_id",
+        "spending_rank"
+    ).collect()
+
     print(result)
     print("test_transform_top_customers_sql completed")
+
     assert len(result) == 2
     assert all(row.spending_rank <= 10 for row in result)
+
